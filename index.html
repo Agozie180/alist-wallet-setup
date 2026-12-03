@@ -4,77 +4,218 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W1c2p6zkLZ8VCVQCxxmkHNJuYZaRcBIggP5sDSl80e4=' 'sha256-lv2wXNutxCXN2aZxwQ1sqFhWaOSU7hWY+XIXKBWgA0o='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Alist burner wallet</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ew7PbkGM1rchypUKFlFngcG3B4eJT5KquSYBh7g4Krs=' 'sha256-lv2wXNutxCXN2aZxwQ1sqFhWaOSU7hWY+XIXKBWgA0o='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Wallet setup · Alist</title>
   <style>
-    :root { font-family: Inter, system-ui, sans-serif; color: #172518; background: #f2f5ed; }
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      --canvas: #f5f4ee;
+      --surface: #fdfcf8;
+      --ink: #202921;
+      --muted: #525e54;
+      --line: #d9ded4;
+      --accent: #23513f;
+      --accent-hover: #1b4333;
+      --accent-ink: #fff;
+      --focus: #276b53;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #171e19;
+        --surface: #202923;
+        --ink: #ecf0e9;
+        --muted: #b2bdb2;
+        --line: #39473d;
+        --accent: #c0dec9;
+        --accent-hover: #d5eedc;
+        --accent-ink: #15251c;
+        --focus: #a5d4bc;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { margin: 0; }
-    main { max-width: 38rem; margin: 8vh auto; padding: 0 1.25rem 2rem; }
-    h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: .5rem; }
-    p, li { line-height: 1.55; }
-    button { font: inherit; font-weight: 650; color: white; background: #285433; border: 0;
-             border-radius: .55rem; padding: .8rem 1.15rem; cursor: pointer; }
+    main {
+      max-width: 31rem;
+      margin-inline: auto;
+      padding: max(1.1rem, env(safe-area-inset-top)) clamp(1.2rem, 5vw, 2.25rem) 2.5rem;
+    }
+    .brand {
+      padding: .35rem 0 .85rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.125rem;
+      font-weight: 750;
+      letter-spacing: -.035em;
+    }
+    section { padding-top: 1.65rem; }
+    h1, h2 {
+      margin: 0 0 .65rem;
+      font-size: clamp(1.65rem, 6vw, 2.15rem);
+      font-weight: 690;
+      line-height: 1.12;
+      letter-spacing: -.045em;
+    }
+    p, li { line-height: 1.5; }
+    p { margin: .55rem 0 1rem; }
+    .muted, .note { color: var(--muted); }
+    .note { font-size: .875rem; }
+    button, input { font: inherit; }
+    button, summary, a { -webkit-tap-highlight-color: transparent; }
+    button, summary { cursor: pointer; }
     button:disabled { opacity: .55; cursor: default; }
-    nav { display: flex; flex-wrap: wrap; gap: .55rem; }
-    nav button { color: #23472d; background: #dce8d8; }
-    nav button[aria-pressed="true"] { color: white; background: #285433; }
-    label { display: block; margin: .75rem 0; }
-    input { display: block; margin-top: .25rem; max-width: 100%; }
-    a { color: #23472d; }
-    #phrase { background: white; padding: 1.15rem; border: 1px solid #cad5c8; border-radius: .75rem; }
-    #words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem 1.5rem;
-             padding-inline-start: 1.8rem; font-family: ui-monospace, monospace; }
-    #words li { padding-inline-start: .2rem; }
-    @media (max-width: 400px) { #words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    :where(button, summary, a, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    :where(h1, h2):focus { outline: none; }
+    .primary, .secondary {
+      display: block;
+      width: 100%;
+      min-height: 2.875rem;
+      border: 1px solid transparent;
+      border-radius: .55rem;
+      padding: .65rem .9rem;
+      font-weight: 650;
+    }
+    .primary { background: var(--accent); color: var(--accent-ink); }
+    .primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+    }
+    .new-wallet { margin: 1.05rem 0 .75rem; padding: .9rem; }
+    .new-wallet p { margin: 0 0 .85rem; }
+    .choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .8rem;
+      width: 100%;
+      min-height: 3.125rem;
+      padding: .7rem .9rem;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 570;
+      text-align: left;
+    }
+    .choice + .choice { border-top: 1px solid var(--line); border-radius: 0 0 .8rem .8rem; }
+    .choice::after {
+      content: '';
+      flex: none;
+      width: .42rem;
+      height: .42rem;
+      margin-right: .15rem;
+      border-top: 1.5px solid var(--muted);
+      border-right: 1.5px solid var(--muted);
+      transform: rotate(45deg);
+    }
+    .back {
+      margin: -.45rem 0 .65rem;
+      min-height: 2.75rem;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .steps { padding-inline-start: 1.3rem; margin-bottom: 0; }
+    .steps li { padding-inline-start: .25rem; margin: 0 0 .7rem; }
+    .file-field { display: block; margin: 1rem 0; font-weight: 600; }
+    input[type='file'] { display: block; width: 100%; margin-top: .45rem; color: var(--muted); font-size: .875rem; }
+    input::file-selector-button {
+      margin-right: .55rem;
+      border: 1px solid var(--line);
+      border-radius: .4rem;
+      padding: .45rem .6rem;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    #status:empty { margin: 0; }
+    #status { margin: .85rem 0 0; }
+    #words {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 .45rem;
+      margin: 0 0 .75rem;
+      padding: .35rem .55rem;
+      list-style: decimal-leading-zero inside;
+      font: 500 .83rem/1.3 ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    #words li { padding: .42rem .15rem; white-space: nowrap; line-height: inherit; }
+    #words li::marker { color: var(--muted); font-size: .7rem; }
+    #words li:nth-child(n + 4) { border-top: 1px solid var(--line); }
+    #backup-controls { margin-bottom: .75rem; }
+    #backup-controls summary { min-height: 2.75rem; padding-block: .65rem; font-weight: 570; }
+    #backup-controls p { margin: 0 0 .6rem; }
+    #backup-downloads a { display: block; min-height: 2.75rem; padding-block: .55rem; color: var(--accent); }
+    @media (max-width: 22.5rem) {
+      #words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #words li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>Set up a burner wallet</h1>
-    <p>Generate a new wallet for a burner. A fresh recovery phrase keeps it separate from existing funds.</p>
-    <nav aria-label="Wallet setup">
-      <button type="button" data-mode="generate" aria-pressed="true">Generate new wallet · Recommended</button>
-      <button type="button" data-mode="import" aria-pressed="false">Import existing wallet</button>
-      <button type="button" data-mode="restore" aria-pressed="false">Restore encrypted backup</button>
-    </nav>
-    <noscript><p>Open wallet setup in an updated Telegram app with JavaScript enabled.</p></noscript>
-    <section id="generate-panel">
-      <h2>Generate a fresh phrase</h2>
-      <p>Your 24-word recovery phrase is generated offline and appears once. Save the words in order, then tap <strong>Saved</strong>.
-        Import the phrase into a trusted wallet before receiving funds. Alist cannot recover it for you.</p>
-      <button id="generate" type="button">Generate recovery phrase</button>
+    <header class="brand">Alist</header>
+    <section data-panel="setup" aria-labelledby="setup-title">
+      <h1 id="setup-title" tabindex="-1">Wallet setup</h1>
+      <div class="card new-wallet">
+        <p class="muted">We recommend a fresh wallet for a burner so your existing funds stay separate.</p>
+        <button class="primary" id="generate" type="button">Generate new wallet</button>
+      </div>
+      <div class="card">
+        <button class="choice" type="button" data-open="import">Import existing wallet</button>
+        <button class="choice" type="button" data-open="restore">Restore encrypted backup</button>
+      </div>
+      <p class="note">Wallet setup works offline after opening. Your recovery phrase stays on this device.</p>
+      <noscript><p>Open wallet setup in an updated Telegram app with JavaScript enabled.</p></noscript>
     </section>
-    <section id="import-panel" hidden>
-      <h2>Import in your wallet app</h2>
-      <ol>
-        <li>Open a trusted Solana wallet for Solana, or a trusted EVM wallet for BNB Smart Chain or Robinhood Chain.</li>
-        <li>Choose <strong>Import wallet</strong> or <strong>Restore wallet</strong>. Enter your existing phrase or private key only inside that app.</li>
-        <li>Check that the app shows your expected address on the intended network before receiving funds.</li>
+    <section id="import-panel" data-panel="import" aria-labelledby="import-title" hidden>
+      <button class="back" type="button" data-open="setup">← Wallet setup</button>
+      <h2 id="import-title" tabindex="-1">Import existing wallet</h2>
+      <ol class="steps">
+        <li>Open a trusted Solana wallet for Solana or an EVM wallet for BNB Smart Chain and Robinhood Chain.</li>
+        <li>Choose <strong>Import wallet</strong>. Enter your existing phrase or private key inside your wallet app.</li>
+        <li>Confirm the address and network before receiving funds.</li>
       </ol>
     </section>
-    <section id="restore-panel" hidden>
-      <h2>Restore an Alist backup offline</h2>
-      <label>Encrypted backup file <input id="backup-file" type="file" accept=".json,application/json"></label>
-      <label>Separate recovery key file <input id="key-file" type="file" accept=".json,application/json"></label>
-      <button id="restore" type="button">Restore recovery phrase</button>
+    <section id="restore-panel" data-panel="restore" aria-labelledby="restore-title" hidden>
+      <button class="back" type="button" data-open="setup">← Wallet setup</button>
+      <h2 id="restore-title" tabindex="-1">Restore encrypted backup</h2>
+      <p class="muted">Select both files from the same backup.</p>
+      <label class="file-field">Encrypted backup <input id="backup-file" type="file" accept=".json,application/json"></label>
+      <label class="file-field">Recovery key <input id="key-file" type="file" accept=".json,application/json"></label>
+      <button class="primary" id="restore" type="button">Restore recovery phrase</button>
     </section>
-    <p id="status" role="status"></p>
-    <section id="phrase" aria-label="Recovery phrase" hidden>
-      <ol id="words"></ol>
-      <div id="backup-controls" hidden>
-        <button id="make-backup" type="button">Create post-quantum backup</button>
-        <p id="backup-downloads" hidden>
-          <a id="backup-link" download="alist-encrypted-wallet.json">Save encrypted backup</a><br>
-          <a id="key-link" download="alist-recovery-key.json">Save recovery key separately</a>
-        </p>
-        <p>Store the encrypted backup and recovery key in separate offline locations. Anyone with both can recover the phrase.
-          Keep your written phrase or both files before hiding it.</p>
-      </div>
-      <button id="clear" type="button">Saved</button>
+    <section id="phrase" data-panel="phrase" aria-labelledby="phrase-title" hidden>
+      <h2 id="phrase-title" tabindex="-1">Recovery phrase</h2>
+      <p class="muted">Write all 24 words down in order. They appear once. Tap <strong>Saved</strong> to clear them.</p>
+      <ol class="card" id="words" aria-label="Recovery words in order"></ol>
+      <details id="backup-controls" hidden>
+        <summary>Post-quantum backup</summary>
+        <p class="note">Save the two files in separate offline locations. Both files together can recover the phrase.</p>
+        <button class="secondary" id="make-backup" type="button">Create encrypted backup</button>
+        <div id="backup-downloads" hidden>
+          <a id="backup-link" download="alist-encrypted-wallet.json">Download encrypted backup</a>
+          <a id="key-link" download="alist-recovery-key.json">Download recovery key</a>
+        </div>
+        <p class="note">This protects the backup. On-chain transactions still use classical signatures.</p>
+      </details>
+      <button class="primary" id="clear" type="button">Saved</button>
     </section>
-    <p>With a generated or restored phrase, choose <strong>Import recovery phrase</strong> in your wallet app.
-      Verify the receiving address and network there. Generating again in a new session creates a different wallet.</p>
-    <p>Post-quantum protection applies to the encrypted backup. Ordinary wallets on these chains use classical signatures.</p>
+    <section data-panel="finished" aria-labelledby="finished-title" hidden>
+      <h2 id="finished-title" tabindex="-1">Recovery phrase cleared</h2>
+      <p>In your wallet app, choose <strong>Import recovery phrase</strong> and enter the words you saved.</p>
+      <p class="muted">Check the receiving address and network before adding funds. Alist can’t recover your phrase.</p>
+    </section>
+    <p class="note" id="status" role="status"></p>
   </main>
   <!-- BIP-39 English list, from bitcoin/bips at 13283d7a644ba8e98efe41b937e921aa25328352. -->
   <template id="dictionary">
@@ -312,9 +453,10 @@ const wordList = document.getElementById("words");
 const statusLine = document.getElementById("status");
 const backupInput = document.getElementById("backup-file");
 const keyInput = document.getElementById("key-file");
+const backupControls = document.getElementById("backup-controls");
 const downloads = document.getElementById("backup-downloads");
 const links = [document.getElementById("backup-link"), document.getElementById("key-link")];
-const modes = document.querySelectorAll("[data-mode]");
+const panels = document.querySelectorAll("[data-panel]");
 const dictionary = document.getElementById("dictionary").content.textContent.trim().split(/\s+/);
 const backupFormat = "alist-mlkem1024-aes256gcm-v1";
 const keyFormat = "alist-mlkem1024-recovery-key-v1";
@@ -323,12 +465,21 @@ let revision = 0;
 let generated = false;
 let activeEntropy;
 
+function showPanel(name, moveFocus = true) {
+  statusLine.textContent = "";
+  for (const panel of panels) {
+    panel.hidden = panel.dataset.panel !== name;
+    if (!panel.hidden && moveFocus) panel.querySelector("h1, h2").focus();
+  }
+}
+
 function clearSensitive() {
   revision++;
   activeEntropy?.fill(0);
   activeEntropy = undefined;
   wordList.replaceChildren();
   phrase.hidden = true;
+  backupControls.open = false;
   downloads.hidden = true;
   backupInput.value = "";
   keyInput.value = "";
@@ -338,6 +489,7 @@ function clearSensitive() {
   }
   restore.disabled = false;
   makeBackup.disabled = false;
+  makeBackup.hidden = false;
   generate.disabled = generated;
 }
 
@@ -362,9 +514,8 @@ async function revealEntropy(entropy, started, forBackup) {
       entries.append(item);
     }
     wordList.replaceChildren(entries);
-    document.getElementById("backup-controls").hidden = !forBackup;
-    phrase.hidden = false;
-    statusLine.textContent = "Save all 24 words in order, then tap Saved to clear them.";
+    backupControls.hidden = !forBackup;
+    showPanel("phrase");
     return true;
   } finally {
     bytes.fill(0);
@@ -441,8 +592,9 @@ async function createBackup() {
     setDownload(links[0], {format: backupFormat, kem: encodeBase64(capsule.cipherText),
                           salt: encodeBase64(salt), iv: encodeBase64(iv), data: encodeBase64(new Uint8Array(encrypted))});
     setDownload(links[1], {format: keyFormat, seed: encodeBase64(seed)});
+    makeBackup.hidden = true;
     downloads.hidden = false;
-    statusLine.textContent = "Save both files in separate offline locations before hiding the phrase.";
+    statusLine.textContent = "Both backup files are ready to download.";
   } catch {
     if (started === revision) {
       statusLine.textContent = "Unable to create an encrypted backup. Your phrase is still visible. Save it offline.";
@@ -501,15 +653,10 @@ async function restoreBackup() {
   }
 }
 
-for (const button of modes) {
+for (const button of document.querySelectorAll("[data-open]")) {
   button.addEventListener("click", () => {
-    if (button.getAttribute("aria-pressed") === "true") return;
     clearSensitive();
-    statusLine.textContent = "";
-    for (const choice of modes) {
-      choice.setAttribute("aria-pressed", String(choice === button));
-      document.getElementById(`${choice.dataset.mode}-panel`).hidden = choice !== button;
-    }
+    showPanel(button.dataset.open);
   });
 }
 generate.addEventListener("click", generateWallet);
@@ -517,9 +664,13 @@ makeBackup.addEventListener("click", createBackup);
 restore.addEventListener("click", restoreBackup);
 document.getElementById("clear").addEventListener("click", () => {
   clearSensitive();
-  statusLine.textContent = "Saved. Your recovery phrase has been cleared from this screen.";
+  showPanel("finished");
 });
-window.addEventListener("pagehide", clearSensitive);
+window.addEventListener("pagehide", () => {
+  const wasShowingPhrase = !phrase.hidden;
+  clearSensitive();
+  if (wasShowingPhrase) showPanel("finished", false);
+});
   </script>
 </body>
 </html>
