@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W1c2p6zkLZ8VCVQCxxmkHNJuYZaRcBIggP5sDSl80e4=' 'sha256-lv2wXNutxCXN2aZxwQ1sqFhWaOSU7hWY+XIXKBWgA0o='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Alist burner wallet</title>
+  <style>
+    :root { font-family: Inter, system-ui, sans-serif; color: #172518; background: #f2f5ed; }
+    body { margin: 0; }
+    main { max-width: 38rem; margin: 8vh auto; padding: 0 1.25rem 2rem; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: .5rem; }
+    p, li { line-height: 1.55; }
+    button { font: inherit; font-weight: 650; color: white; background: #285433; border: 0;
+             border-radius: .55rem; padding: .8rem 1.15rem; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    nav { display: flex; flex-wrap: wrap; gap: .55rem; }
+    nav button { color: #23472d; background: #dce8d8; }
+    nav button[aria-pressed="true"] { color: white; background: #285433; }
+    label { display: block; margin: .75rem 0; }
+    input { display: block; margin-top: .25rem; max-width: 100%; }
+    a { color: #23472d; }
+    #phrase { background: white; padding: 1.15rem; border: 1px solid #cad5c8; border-radius: .75rem; }
+    #words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem 1.5rem;
+             padding-inline-start: 1.8rem; font-family: ui-monospace, monospace; }
+    #words li { padding-inline-start: .2rem; }
+    @media (max-width: 400px) { #words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Set up a burner wallet</h1>
+    <p>Generate a new wallet for a burner. A fresh recovery phrase keeps it separate from existing funds.</p>
+    <nav aria-label="Wallet setup">
+      <button type="button" data-mode="generate" aria-pressed="true">Generate new wallet · Recommended</button>
+      <button type="button" data-mode="import" aria-pressed="false">Import existing wallet</button>
+      <button type="button" data-mode="restore" aria-pressed="false">Restore encrypted backup</button>
+    </nav>
+    <noscript><p>Open wallet setup in an updated Telegram app with JavaScript enabled.</p></noscript>
+    <section id="generate-panel">
+      <h2>Generate a fresh phrase</h2>
+      <p>Your 24-word recovery phrase is generated offline and appears once. Save the words in order, then tap <strong>Saved</strong>.
+        Import the phrase into a trusted wallet before receiving funds. Alist cannot recover it for you.</p>
+      <button id="generate" type="button">Generate recovery phrase</button>
+    </section>
+    <section id="import-panel" hidden>
+      <h2>Import in your wallet app</h2>
+      <ol>
+        <li>Open a trusted Solana wallet for Solana, or a trusted EVM wallet for BNB Smart Chain or Robinhood Chain.</li>
+        <li>Choose <strong>Import wallet</strong> or <strong>Restore wallet</strong>. Enter your existing phrase or private key only inside that app.</li>
+        <li>Check that the app shows your expected address on the intended network before receiving funds.</li>
+      </ol>
+    </section>
+    <section id="restore-panel" hidden>
+      <h2>Restore an Alist backup offline</h2>
+      <label>Encrypted backup file <input id="backup-file" type="file" accept=".json,application/json"></label>
+      <label>Separate recovery key file <input id="key-file" type="file" accept=".json,application/json"></label>
+      <button id="restore" type="button">Restore recovery phrase</button>
+    </section>
+    <p id="status" role="status"></p>
+    <section id="phrase" aria-label="Recovery phrase" hidden>
+      <ol id="words"></ol>
+      <div id="backup-controls" hidden>
+        <button id="make-backup" type="button">Create post-quantum backup</button>
+        <p id="backup-downloads" hidden>
+          <a id="backup-link" download="alist-encrypted-wallet.json">Save encrypted backup</a><br>
+          <a id="key-link" download="alist-recovery-key.json">Save recovery key separately</a>
+        </p>
+        <p>Store the encrypted backup and recovery key in separate offline locations. Anyone with both can recover the phrase.
+          Keep your written phrase or both files before hiding it.</p>
+      </div>
+      <button id="clear" type="button">Saved</button>
+    </section>
+    <p>With a generated or restored phrase, choose <strong>Import recovery phrase</strong> in your wallet app.
+      Verify the receiving address and network there. Generating again in a new session creates a different wallet.</p>
+    <p>Post-quantum protection applies to the encrypted backup. Ordinary wallets on these chains use classical signatures.</p>
+  </main>
+  <!-- BIP-39 English list, from bitcoin/bips at 13283d7a644ba8e98efe41b937e921aa25328352. -->
+  <template id="dictionary">
+abandon ability able about above absent absorb abstract absurd abuse access accident
+account accuse achieve acid acoustic acquire across act action actor actress actual
+adapt add addict address adjust admit adult advance advice aerobic affair afford
+afraid again age agent agree ahead aim air airport aisle alarm album
+alcohol alert alien all alley allow almost alone alpha already also alter
+always amateur amazing among amount amused analyst anchor ancient anger angle angry
+animal ankle announce annual another answer antenna antique anxiety any apart apology
+appear apple approve april arch arctic area arena argue arm armed armor
+army around arrange arrest arrive arrow art artefact artist artwork ask aspect
+assault asset assist assume asthma athlete atom attack attend attitude attract auction
+audit august aunt author auto autumn average avocado avoid awake aware away
+awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball
+bamboo banana banner bar barely bargain barrel base basic basket battle beach
+bean beauty because become beef before begin behave behind believe below belt
+bench benefit best betray better between beyond bicycle bid bike bind biology
+bird birth bitter black blade blame blanket blast bleak bless blind blood
+blossom blouse blue blur blush board boat body boil bomb bone bonus
+book boost border boring borrow boss bottom bounce box boy bracket brain
+brand brass brave bread breeze brick bridge brief bright bring brisk broccoli
+broken bronze broom brother brown brush bubble buddy budget buffalo build bulb
+bulk bullet bundle bunker burden burger burst bus business busy butter buyer
+buzz cabbage cabin cable cactus cage cake call calm camera camp can
+canal cancel candy cannon canoe canvas canyon capable capital captain car carbon
+card cargo carpet carry cart case cash casino castle casual cat catalog
+catch category cattle caught cause caution cave ceiling celery cement census century
+cereal certain chair chalk champion change chaos chapter charge chase chat cheap
+check cheese chef cherry chest chicken chief child chimney choice choose chronic
+chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify
+claw clay clean clerk clever click client cliff climb clinic clip clock
+clog close cloth cloud clown club clump cluster clutch coach coast coconut
+code coffee coil coin collect color column combine come comfort comic common
+company concert conduct confirm congress connect consider control convince cook cool copper
+copy coral core corn correct cost cotton couch country couple course cousin
+cover coyote crack cradle craft cram crane crash crater crawl crazy cream
+credit creek crew cricket crime crisp critic crop cross crouch crowd crucial
+cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious
+current curtain curve cushion custom cute cycle dad damage damp dance danger
+daring dash daughter dawn day deal debate debris decade december decide decline
+decorate decrease deer defense define defy degree delay deliver demand demise denial
+dentist deny depart depend deposit depth deputy derive describe desert design desk
+despair destroy detail detect develop device devote diagram dial diamond diary dice
+diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover
+disease dish dismiss disorder display distance divert divide divorce dizzy doctor document
+dog doll dolphin domain donate donkey donor door dose double dove draft
+dragon drama drastic draw dream dress drift drill drink drip drive drop
+drum dry duck dumb dune during dust dutch duty dwarf dynamic eager
+eagle early earn earth easily east easy echo ecology economy edge edit
+educate effort egg eight either elbow elder electric elegant element elephant elevator
+elite else embark embody embrace emerge emotion employ empower empty enable enact
+end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough
+enrich enroll ensure enter entire entry envelope episode equal equip era erase
+erode erosion error erupt escape essay essence estate eternal ethics evidence evil
+evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust
+exhibit exile exist exit exotic expand expect expire explain expose express extend
+extra eye eyebrow fabric face faculty fade faint faith fall false fame
+family famous fan fancy fantasy farm fashion fat fatal father fatigue fault
+favorite feature february federal fee feed feel female fence festival fetch fever
+few fiber fiction field figure file film filter final find fine finger
+finish fire firm first fiscal fish fit fitness fix flag flame flash
+flat flavor flee flight flip float flock floor flower fluid flush fly
+foam focus fog foil fold follow food foot force forest forget fork
+fortune forum forward fossil foster found fox fragile frame frequent fresh friend
+fringe frog front frost frown frozen fruit fuel fun funny furnace fury
+future gadget gain galaxy gallery game gap garage garbage garden garlic garment
+gas gasp gate gather gauge gaze general genius genre gentle genuine gesture
+ghost giant gift giggle ginger giraffe girl give glad glance glare glass
+glide glimpse globe gloom glory glove glow glue goat goddess gold good
+goose gorilla gospel gossip govern gown grab grace grain grant grape grass
+gravity great green grid grief grit grocery group grow grunt guard guess
+guide guilt guitar gun gym habit hair half hammer hamster hand happy
+harbor hard harsh harvest hat have hawk hazard head health heart heavy
+hedgehog height hello helmet help hen hero hidden high hill hint hip
+hire history hobby hockey hold hole holiday hollow home honey hood hope
+horn horror horse hospital host hotel hour hover hub huge human humble
+humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea
+identify idle ignore ill illegal illness image imitate immense immune impact impose
+improve impulse inch include income increase index indicate indoor industry infant inflict
+inform inhale inherit initial inject injury inmate inner innocent input inquiry insane
+insect inside inspire install intact interest into invest invite involve iron island
+isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel
+job join joke journey joy judge juice jump jungle junior junk just
+kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit
+kitchen kite kitten kiwi knee knife knock know lab label labor ladder
+lady lake lamp language laptop large later latin laugh laundry lava law
+lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal
+legend leisure lemon lend length lens leopard lesson letter level liar liberty
+library license life lift light like limb limit link lion liquid list
+little live lizard load loan lobster local lock logic lonely long loop
+lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics
+machine mad magic magnet maid mail main major make mammal man manage
+mandate mango mansion manual maple marble march margin marine market marriage mask
+mass master match material math matrix matter maximum maze meadow mean measure
+meat mechanic medal media melody melt member memory mention menu mercy merge
+merit merry mesh message metal method middle midnight milk million mimic mind
+minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile
+model modify mom moment monitor monkey monster month moon moral more morning
+mosquito mother motion motor mountain mouse move movie much muffin mule multiply
+muscle museum mushroom music must mutual myself mystery myth naive name napkin
+narrow nasty nation nature near neck need negative neglect neither nephew nerve
+nest net network neutral never news next nice night noble noise nominee
+noodle normal north nose notable note nothing notice novel now nuclear number
+nurse nut oak obey object oblige obscure observe obtain obvious occur ocean
+october odor off offer office often oil okay old olive olympic omit
+once one onion online only open opera opinion oppose option orange orbit
+orchard order ordinary organ orient original orphan ostrich other outdoor outer output
+outside oval oven over own owner oxygen oyster ozone pact paddle page
+pair palace palm panda panel panic panther paper parade parent park parrot
+party pass patch path patient patrol pattern pause pave payment peace peanut
+pear peasant pelican pen penalty pencil people pepper perfect permit person pet
+phone photo phrase physical piano picnic picture piece pig pigeon pill pilot
+pink pioneer pipe pistol pitch pizza place planet plastic plate play please
+pledge pluck plug plunge poem poet point polar pole police pond pony
+pool popular portion position possible post potato pottery poverty powder power practice
+praise predict prefer prepare present pretty prevent price pride primary print priority
+prison private prize problem process produce profit program project promote proof property
+prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil
+puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter
+question quick quit quiz quote rabbit raccoon race rack radar radio rail
+rain raise rally ramp ranch random range rapid rare rate rather raven
+raw razor ready real reason rebel rebuild recall receive recipe record recycle
+reduce reflect reform refuse region regret regular reject relax release relief rely
+remain remember remind remove render renew rent reopen repair repeat replace report
+require rescue resemble resist resource response result retire retreat return reunion reveal
+review reward rhythm rib ribbon rice rich ride ridge rifle right rigid
+ring riot ripple risk ritual rival river road roast robot robust rocket
+romance roof rookie room rose rotate rough round route royal rubber rude
+rug rule run runway rural sad saddle sadness safe sail salad salmon
+salon salt salute same sample sand satisfy satoshi sauce sausage save say
+scale scan scare scatter scene scheme school science scissors scorpion scout scrap
+screen script scrub sea search season seat second secret section security seed
+seek segment select sell seminar senior sense sentence series service session settle
+setup seven shadow shaft shallow share shed shell sheriff shield shift shine
+ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle
+shy sibling sick side siege sight sign silent silk silly silver similar
+simple since sing siren sister situate six size skate sketch ski skill
+skin skirt skull slab slam sleep slender slice slide slight slim slogan
+slot slow slush small smart smile smoke smooth snack snake snap sniff
+snow soap soccer social sock soda soft solar soldier solid solution solve
+someone song soon sorry sort soul sound soup source south space spare
+spatial spawn speak special speed spell spend sphere spice spider spike spin
+spirit split spoil sponsor spoon sport spot spray spread spring spy square
+squeeze squirrel stable stadium staff stage stairs stamp stand start state stay
+steak steel stem step stereo stick still sting stock stomach stone stool
+story stove strategy street strike strong struggle student stuff stumble style subject
+submit subway success such sudden suffer sugar suggest suit summer sun sunny
+sunset super supply supreme sure surface surge surprise surround survey suspect sustain
+swallow swamp swap swarm swear sweet swift swim swing switch sword symbol
+symptom syrup system table tackle tag tail talent talk tank tape target
+task taste tattoo taxi teach team tell ten tenant tennis tent term
+test text thank that theme then theory there they thing this thought
+three thrive throw thumb thunder ticket tide tiger tilt timber time tiny
+tip tired tissue title toast tobacco today toddler toe together toilet token
+tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado
+tortoise toss total tourist toward tower town toy track trade traffic tragic
+train transfer trap trash travel tray treat tree trend trial tribe trick
+trigger trim trip trophy trouble truck true truly trumpet trust truth try
+tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin
+twist two type typical ugly umbrella unable unaware uncle uncover under undo
+unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil
+update upgrade uphold upon upper upset urban urge usage use used useful
+useless usual utility vacant vacuum vague valid valley valve van vanish vapor
+various vast vault vehicle velvet vendor venture venue verb verify version very
+vessel veteran viable vibrant vicious victory video view village vintage violin virtual
+virus visa visit visual vital vivid vocal voice void volcano volume vote
+voyage wage wagon wait walk wall walnut want warfare warm warrior wash
+wasp waste water wave way wealth weapon wear weasel weather web wedding
+weekend weird welcome west wet whale what wheat wheel when where whip
+whisper wide width wife wild will win window wine wing wink winner
+winter wire wisdom wise wish witness wolf woman wonder wood wool word
+work world worry worth wrap wreck wrestle wrist write wrong yard year
+yellow you young youth zebra zero zone zoo
+  </template>
+  <!-- @noble/post-quantum 0.7.1 (ML-KEM-1024), bundled offline. See README for provenance. -->
+  <!--
+@noble/post-quantum
+The MIT License (MIT)
+
+Copyright (c) 2024 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+@noble/hashes
+The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+  -->
+  <script id="mlkem">
+var AlistKem=(()=>{var rt=Object.defineProperty;var Ct=Object.getOwnPropertyDescriptor;var Mt=Object.getOwnPropertyNames;var zt=Object.prototype.hasOwnProperty;var Dt=(t,e)=>{for(var n in e)rt(t,n,{get:e[n],enumerable:!0})},Xt=(t,e,n,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let o of Mt(e))!zt.call(t,o)&&o!==n&&rt(t,o,{get:()=>e[o],enumerable:!(s=Ct(e,o))||s.enumerable});return t};var vt=t=>Xt(rt({},"__esModule",{value:!0}),t);var Oe={};Dt(Oe,{ml_kem1024:()=>Ft});var Y=BigInt(4294967295),yt=BigInt(32);function Vt(t,e=!1){return e?{h:Number(t&Y),l:Number(t>>yt&Y)}:{h:Number(t>>yt&Y)|0,l:Number(t&Y)|0}}function ht(t,e=!1){let n=t.length,s=new Uint32Array(n),o=new Uint32Array(n);for(let r=0;r<n;r++){let{h:c,l:f}=Vt(t[r],e);[s[r],o[r]]=[c,f]}return[s,o]}function ot(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in t&&t.BYTES_PER_ELEMENT===1}var q=t=>t?`"${t}" `:"";function H(t,e=""){if(typeof t!="number")throw new TypeError(q(e)+"expected number, got "+typeof t);if(!Number.isSafeInteger(t)||t<0)throw new RangeError(q(e)+"expected integer >= 0, got "+t);return t}function xt(t,e=""){if(typeof t!="boolean")throw new TypeError(q(e)+"expected boolean, got type="+typeof t);return t}function S(t,e,n=""){if(ot(t)&&(e===void 0||t.length===e))return t;e!==void 0&&H(e,"length");let s=ot(t),o=e!==void 0?` of length ${e}`:"",r=s?`length=${t.length}`:`type=${typeof t}`,c=q(n)+"expected Uint8Array"+o+", got "+r;throw s?new RangeError(c):new TypeError(c)}var Zt=(t,e)=>{if(t===null||typeof t!="object"||Array.isArray(t))throw new TypeError((e==="object"?"":`"${e}" `)+"expected object, got type="+typeof t)},gt=(t,e)=>{Zt(t,e);let n=Object.getPrototypeOf(t);if(n!==Object.prototype&&n!==null)throw new TypeError(`"${e}" expected plain object`);if(Object.hasOwn(t,"__proto__"))throw new TypeError(`"${e}.__proto__" is not allowed`)};function st(t,e=!0){if(t.destroyed)throw new Error("hash was destroyed");if(e&&t.finished)throw new Error("digest() was already called")}function wt(t,e){S(t,void 0,"output");let n=e.outputLen;if(!(t.length>=n))throw new RangeError('"output" expected length >= '+n)}function z(t){return new Uint32Array(t.buffer,t.byteOffset,Math.floor(t.byteLength/4))}function ct(...t){for(let e=0;e<t.length;e++)t[e].fill(0)}var bt=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function Gt(t){return t<<24&4278190080|t<<8&16711680|t>>>8&65280|t>>>24&255}function Yt(t){for(let e=0;e<t.length;e++)t[e]=Gt(t[e]);return t}var C=bt?t=>t:Yt;function it(t,e,n="opts"){return gt(t,"defaults"),e!==void 0&&gt(e,n),Object.assign(Object.create(null),t,e)}function ft(t,e={}){if(typeof t!="function")throw new TypeError('"hashCons" expected function, got type='+typeof t);e=it({},e,"info");let n=(o,r)=>t(r).update(o).digest(),s=t(void 0);return n.outputLen=s.outputLen,n.blockLen=s.blockLen,n.canXOF=s.canXOF,n.create=o=>t(o),Object.assign(n,e),Object.freeze(n)}function mt(t=32){H(t,"bytesLength");let e=typeof globalThis=="object"?globalThis.crypto:null;if(typeof e?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");if(t>65536)throw new RangeError(`"bytesLength" expected <= 65536, got ${t}`);return e.getRandomValues(new Uint8Array(t))}var D=t=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,t])});var qt=BigInt(0),X=BigInt(1),Qt=BigInt(2),Jt=BigInt(7),Wt=BigInt(256),te=BigInt(113),Ot=[],At=[],Bt=[];for(let t=0,e=X,n=1,s=0;t<24;t++){[n,s]=[s,(2*n+3*s)%5],Ot.push(2*(5*s+n)),At.push((t+1)*(t+2)/2%64);let o=qt;for(let r=0;r<7;r++)e=(e<<X^(e>>Jt)*te)%Wt,e&Qt&&(o^=X<<(X<<BigInt(r))-X);Bt.push(o)}var kt=ht(Bt,!0),ee=kt[0],ne=kt[1],re=(t,e,n)=>t<<n|e>>>32-n,oe=(t,e,n)=>e<<n|t>>>32-n,se=(t,e,n)=>e<<n-32|t>>>64-n,ce=(t,e,n)=>t<<n-32|e>>>64-n,Et=(t,e,n)=>n>32?se(t,e,n):re(t,e,n),Tt=(t,e,n)=>n>32?ce(t,e,n):oe(t,e,n),M=new Uint32Array(10);function ie(t,e=24){if(!(t instanceof Uint32Array))throw new TypeError('"s" expected Uint32Array(50), got type='+typeof t);if(t.length!==50)throw new RangeError('"s" expected Uint32Array(50), got length='+t.length);if(H(e,"rounds"),e<1||e>24)throw new Error('"rounds" expected integer 1..24');for(let n=24-e;n<24;n++){for(let r=0;r<10;r++)M[r]=t[r]^t[r+10]^t[r+20]^t[r+30]^t[r+40];for(let r=0;r<10;r+=2){let c=(r+8)%10,f=(r+2)%10,p=M[f],a=M[f+1],k=Et(p,a,1)^M[c],x=Tt(p,a,1)^M[c+1];for(let _=0;_<50;_+=10)t[r+_]^=k,t[r+_+1]^=x}let s=t[2],o=t[3];for(let r=0;r<24;r++){let c=At[r],f=Et(s,o,c),p=Tt(s,o,c),a=Ot[r];s=t[a],o=t[a+1],t[a]=f,t[a+1]=p}for(let r=0;r<50;r+=10){let c=t[r],f=t[r+1],p=t[r+2],a=t[r+3];t[r]^=~t[r+2]&t[r+4],t[r+1]^=~t[r+3]&t[r+5],t[r+2]^=~t[r+4]&t[r+6],t[r+3]^=~t[r+5]&t[r+7],t[r+4]^=~t[r+6]&t[r+8],t[r+5]^=~t[r+7]&t[r+9],t[r+6]^=~t[r+8]&c,t[r+7]^=~t[r+9]&f,t[r+8]^=~c&p,t[r+9]^=~f&a}t[0]^=ee[n],t[1]^=ne[n]}ct(M)}var Q=class t{state;pos=0;posOut=0;finished=!1;state32;destroyed=!1;blockLen;suffix;outputLen;canXOF;enableXOF=!1;rounds;constructor(e,n,s,o=!1,r=24){if(H(e,"blockLen"),H(n,"suffix"),H(r,"rounds"),xt(o,"enableXOF"),this.blockLen=e,this.suffix=n,this.outputLen=s,this.enableXOF=o,this.canXOF=o,this.rounds=r,H(s,"outputLen"),!(0<e&&e<200))throw new Error('"blockLen" must be 1..199');this.state=new Uint8Array(200),this.state32=z(this.state)}clone(){return this._cloneInto()}keccak(){C(this.state32),ie(this.state32,this.rounds),C(this.state32),this.posOut=0,this.pos=0}update(e){st(this),S(e);let{blockLen:n,state:s,state32:o}=this,r=e.length,c=n%4===0&&e.byteOffset%4===0,f=n/4,p=c&&r>=n?z(e):void 0;for(let a=0;a<r;){if(p!==void 0&&this.pos===0&&a%4===0&&r-a>=n){for(let x=0,_=a/4;x<f;x++)o[x]^=p[_+x];a+=n,this.pos=n,this.keccak();continue}let k=Math.min(n-this.pos,r-a);for(let x=0;x<k;x++)s[this.pos++]^=e[a++];this.pos===n&&this.keccak()}return this}finish(){if(this.finished)return;this.finished=!0;let{state:e,suffix:n,pos:s,blockLen:o}=this;e[s]^=n,(n&128)!==0&&s===o-1&&this.keccak(),e[o-1]^=128,this.keccak()}writeInto(e){st(this,!1),S(e),this.finish();let n=this.state,{blockLen:s}=this;for(let o=0,r=e.length;o<r;){this.posOut>=s&&this.keccak();let c=Math.min(s-this.posOut,r-o);e.set(n.subarray(this.posOut,this.posOut+c),o),this.posOut+=c,o+=c}return e}xofInto(e){if(!this.enableXOF)throw new Error("XOF is not enabled");return this.writeInto(e)}xof(e){return H(e),this.xofInto(new Uint8Array(e))}digestInto(e){if(wt(e,this),this.finished)throw new Error("digest() was already called");this.writeInto(e.length===this.outputLen?e:e.subarray(0,this.outputLen)),this.destroy()}digest(){let e=new Uint8Array(this.outputLen);return this.digestInto(e),e}destroy(){this.destroyed=!0,ct(this.state)}_cloneInto(e){let{blockLen:n,suffix:s,outputLen:o,rounds:r,enableXOF:c}=this;return e||=new t(n,s,o,c,r),e.blockLen=n,e.state32.set(this.state32),e.pos=this.pos,e.posOut=this.posOut,e.finished=this.finished,e.rounds=r,e.suffix=s,e.outputLen=o,e.enableXOF=c,e.canXOF=this.canXOF,e.destroyed=this.destroyed,e}},_t=(t,e,n,s={})=>ft(()=>new Q(e,t,n),s);var Lt=_t(6,136,32,D(8));var Ut=_t(6,72,64,D(10));var $t=(t,e,n,s={})=>ft((o={})=>(o=it({},o),new Q(e,t,o.dkLen===void 0?n:o.dkLen,!0)),s),jt=$t(31,168,16,D(11)),J=$t(31,136,32,D(12));function ut(t,e="object"){if(t===null||typeof t!="object"||Array.isArray(t))throw new TypeError(e==="object"?"expected valid options object":`"${e}" expected object, got type=${typeof t}`);return t}function It(t,e={},n={},s="object"){ut(t,s),ut(e,"fields"),ut(n,"optFields");function o(c,f,p){let a=s==="object"?`param "${String(c)}"`:`"${s}.${String(c)}"`,k=t[c];if(!Object.hasOwn(t,c)&&(p?k!==void 0:f!=="function"))throw new TypeError(`${a} is invalid: expected own property`);if(p&&k===void 0)return;let x=typeof k;if(x!==f||k===null)throw new TypeError(`${a} is invalid: expected ${f}, got ${x}`)}let r=(c,f)=>Object.entries(c).forEach(([p,a])=>o(p,a,f));r(e,!1),r(n,!0)}function v(t,e="n"){if(typeof t!="number")throw new TypeError(`wrong u32 integer "${e}": expected number, got type=${typeof t}`);if(!Number.isSafeInteger(t)||t<0||t>4294967295)throw new RangeError(`wrong u32 integer "${e}": expected 0..4294967295, got ${t}`);return t}function Ht(t){return v(t,"x"),(t&t-1)===0&&t!==0}function pt(t,e){if(v(t),typeof e!="number")throw new TypeError('"bits" expected number, got type='+typeof e);if(!Number.isSafeInteger(e)||e<0||e>32)throw new Error(`expected integer 0 <= bits <= 32, got ${e}`);let n=0;for(let s=0;s<e;s++,t>>>=1)n=n<<1|t&1;return n>>>0}function Rt(t){return v(t),31-Math.clz32(t)}function St(t){if(!t||typeof t!="object"||typeof t.length!="number")throw new TypeError('"values" expected array-like, got type='+typeof t);let e=t.length;if(!Ht(e))throw new Error("expected positive power-of-two length, got "+e);let n=Rt(e);for(let s=0;s<e;s++){let o=pt(s,n);if(s<o){let r=t[s];t[s]=t[o],t[o]=r}}return t}var at=(t,e)=>{It(e,{N:"number",roots:"object",dit:"boolean"},{invertButterflies:"boolean",skipStages:"number",brp:"boolean"},"coreOpts");let{N:n,roots:s,dit:o,invertButterflies:r=!1,skipStages:c=0,brp:f=!0}=e;v(n,"coreOpts.N");let p=Rt(n);if(!Ht(n))throw new Error("FFT: Polynomial size should be power of two");v(c,"coreOpts.skipStages");let a=p===0?0:p-1;if(c>a)throw new Error(`FFT: wrong skipStages: expected 0 <= skipStages <= ${a}`);if(s.length!==n)throw new Error(`FFT: wrong roots length: expected ${n}, got ${s.length}`);let k=o!==r;return x=>{if(x.length!==n)throw new Error("FFT: wrong Polynomial length");o&&f&&St(x);for(let _=0,m=1;_<p-c;_++){let E=o?_+1+c:p-_,A=1<<E,B=A>>1,b=n>>E;for(let T=0;T<n;T+=A)for(let i=0,u=m++;i<B;i++){let d=r?o?n-u:u:i*b,w=T+i,l=T+i+B,y=s[d],g=x[l],O=x[w];if(k){let h=t.mul(g,y);x[w]=t.add(O,h),x[l]=t.sub(O,h)}else r?(x[w]=t.add(g,O),x[l]=t.mul(t.sub(g,O),y)):(x[w]=t.add(O,g),x[l]=t.mul(t.sub(O,g),y))}}return!o&&f&&St(x),x}};var R=S;var W=mt;function fe(t,e,n=()=>{}){if(!Array.isArray(t))throw new TypeError(`"${e}" expected array, got type=${typeof t}`);for(let s=0;s<t.length;s++)n(t[s],`${e}[${s}]`);return t}function N(t,e){if(t=S(t),e=S(e),t.length!==e.length)return!1;let n=0;for(let s=0;s<t.length;s++)n|=t[s]^e[s];return n===0}function dt(t){return new Uint8Array(S(t))}function V(t,...e){let n=o=>typeof o=="number"?o:o.bytesLen,s=e.reduce((o,r)=>o+n(r),0);return{bytesLen:s,encode:o=>{let r=new Uint8Array(s);for(let c=0,f=0;c<e.length;c++){let p=e[c],a=n(p),k=typeof p=="number"?o[c]:p.encode(o[c]);S(k,a,t),r.set(k,f),typeof p!="number"&&k.fill(0),f+=a}return r},decode:o=>{S(o,s,t);let r=[];for(let c of e){let f=n(c),p=o.subarray(0,f);r.push(typeof c=="number"?p:c.decode(p)),o=o.subarray(f)}return r}}}function tt(t,e){let n=t,s=e*n.bytesLen;return{bytesLen:s,encode:o=>{let r=fe(o,"u");if(r.length!==e)throw new RangeError(`vecCoder.encode: wrong length=${r.length}. Expected: ${e}`);let c=new Uint8Array(s);for(let f=0,p=0;f<r.length;f++){let a=n.encode(r[f]);c.set(a,p),a.fill(0),p+=a.length}return c},decode:o=>{S(o,s);let r=[];for(let c=0;c<o.length;c+=n.bytesLen)r.push(n.decode(o.subarray(c,c+n.bytesLen)));return r}}}function L(...t){for(let e of t)if(Array.isArray(e))for(let n of e)n.fill(0);else e.fill(0)}function et(t){if(H(t,"bits"),t>32)throw new RangeError('"bits" expected <= 32, got '+t);return t===32?4294967295:~(-1<<t)>>>0}var Kt=t=>{let{newPoly:e,N:n,Q:s,F:o,ROOT_OF_UNITY:r,brvBits:c,isKyber:f}=t,p=(i,u=s)=>{let d=i%u|0;return(d>=0?d|0:u+d|0)|0},a=(i,u=s)=>{let d=p(i,u)|0;return(d>u>>1?d-u|0:d)|0};function k(){let i=e(n);for(let u=0;u<n;u++){let d=pt(u,c),w=BigInt(r)**BigInt(d)%BigInt(s);i[u]=Number(w)|0}return i}let x=k(),_=i=>{throw new Error("not implemented")},m=f?{add:(i,u)=>{let d=i+u|0;return d>=s?d-s|0:d},sub:(i,u)=>{let d=i-u|0;return d<0?d+s|0:d},mul:(i,u)=>p((i|0)*(u|0))|0,inv:_}:{add:(i,u)=>p((i|0)+(u|0))|0,sub:(i,u)=>p((i|0)-(u|0))|0,mul:(i,u)=>p((i|0)*(u|0))|0,inv:_},E={N:n,roots:x,invertButterflies:!0,skipStages:f?1:0,brp:!1},A=at(m,{dit:!1,...E}),B=at(m,{dit:!0,...E}),b={encode:i=>A(i),decode:i=>{B(i);for(let u=0;u<i.length;u++)i[u]=p(o*i[u]);return i}};return{mod:p,smod:a,nttZetas:x,NTT:{encode:i=>b.encode(i),decode:i=>b.decode(i)},bitsCoder:(i,u)=>{for(let l=0,y=0;l<n;l++)y+=i,y>32&&et(y),y%=8;let d=et(i),w=i*(n/8);return{bytesLen:w,encode:l=>{let y=l,g=new Uint8Array(w);for(let O=0,h=0,j=0,K=0;O<y.length;O++)for(h|=(u.encode(y[O])&d)<<j,j+=i;j>=8;j-=8,h>>=8)g[K++]=h&255;return g},decode:l=>{let y=e(n);for(let g=0,O=0,h=0,j=0;g<l.length;g++)for(O|=l[g]<<h,h+=8;h>=i;h-=i,O>>=i)y[j++]=u.decode(O&d);return y}}}}},ue=t=>(e,n)=>{n||(n=t.blockLen);let s=new Uint8Array(e.length+2);s.set(e);let o=e.length,r=new Uint8Array(n),c=t.create({}),f=0,p=0;return{stats:()=>({calls:f,xofs:p}),get:(a,k)=>(s[o+0]=a,s[o+1]=k,c.destroy(),c=t.create({}).update(s),f++,()=>(p++,c.xofInto(r))),clean:()=>{c.destroy(),L(r,s)}}},Nt=ue(jt);var $=256,U=3329,pe=3303,ae=17,I=Kt({N:$,Q:U,F:pe,ROOT_OF_UNITY:ae,newPoly:t=>new Uint16Array(t),brvBits:7,isKyber:!0}),de=Object.freeze({512:Object.freeze({N:$,Q:U,K:2,ETA1:3,ETA2:2,du:10,dv:4,RBGstrength:128}),768:Object.freeze({N:$,Q:U,K:3,ETA1:2,ETA2:2,du:10,dv:4,RBGstrength:192}),1024:Object.freeze({N:$,Q:U,K:4,ETA1:2,ETA2:2,du:11,dv:5,RBGstrength:256})}),le=t=>{if(t>=12)return{encode:n=>n,decode:n=>n>=U?n-U:n};let e=2**(t-1);return{encode:n=>((n<<t)+U/2)/U,decode:n=>n*U+e>>>t}},ye=t=>I.bitsCoder(t,t===12?{encode:e=>e,decode:e=>e>=U?e-U:e}:{encode:e=>e,decode:e=>e}),Z=t=>t===12?ye(12):I.bitsCoder(t,le(t));function F(t,e){let n=t,s=e;for(let o=0;o<$;o++){let r=n[o]+s[o];n[o]=r>=U?r-U:r}}function he(t,e){let n=t,s=e;for(let o=0;o<$;o++){let r=n[o]-s[o];n[o]=r<0?r+U:r}}function ge(t,e,n,s,o){let r=I.mod(I.mod(e*s)*o+t*n),c=I.mod(t*s+e*n);return{c0:r,c1:c}}function nt(t,e){let n=t,s=e;for(let o=0;o<$/2;o++){let r=I.nttZetas[64+(o>>1)];o&1&&(r=-r);let{c0:c,c1:f}=ge(n[2*o+0],n[2*o+1],s[2*o+0],s[2*o+1],r);n[2*o+0]=c,n[2*o+1]=f}return n}function lt(t){let e=t,n=new Uint16Array($);for(let s=0;s<$;){let o=e();if(o.length%3)throw new Error("SampleNTT: unaligned block");for(let r=0;s<$&&r+3<=o.length;r+=3){let c=(o[r+0]>>0|o[r+1]<<8)&4095,f=(o[r+1]>>4|o[r+2]<<4)&4095;c<U&&(n[s++]=c),s<$&&f<U&&(n[s++]=f)}}return n}var xe=(t,e)=>{let n=new Uint16Array($),s=z(t);C(s);let o=0;for(let r=0,c=0,f=0,p=0;r<s.length;r++){let a=s[r];for(let k=0;k<32;k++)f+=a&1,a>>=1,o+=1,o===e?(p=f,f=0):o===2*e&&(n[c++]=I.mod(p-f),f=0,o=0)}if(C(s),o)throw new Error(`sampleCBD: leftover bits: ${o}`);return n};function G(t,e,n,s){return xe(t(s*$/4,e,n),s)}var we=t=>{let e=t,{K:n,PRF:s,XOF:o,HASH512:r,ETA1:c,ETA2:f,du:p,dv:a}=e,k=Z(1),x=Z(a),_=Z(p),m=V("publicKey",tt(Z(12),n),32),E=tt(Z(12),n),A=V("ciphertext",tt(_,n),x),B=V("seed",32,32),b=(T,i,u,d)=>{let w=[];for(let h=0;h<n;h++)w.push(I.NTT.encode(G(s,d,h,c)));let l=new Uint16Array($),y=[];for(let h=0;h<n;h++){let j=G(s,d,n+h,f),K=new Uint16Array($);for(let P=0;P<n;P++){let Pt=i(h,P);F(K,nt(Pt,w[P]))}F(j,I.NTT.decode(K)),y.push(j),F(l,nt(T[h],w[h])),L(K)}let g=G(s,d,2*n,f);F(g,I.NTT.decode(l));let O=k.decode(u);return F(O,g),L(T,w,l,g),A.encode([y,O])};return{secretCoder:E,lengths:{secretKey:E.bytesLen,publicKey:m.bytesLen,cipherText:A.bytesLen},keygen:T=>{R(T,32,"seed");let i=new Uint8Array(33);i.set(T),i[32]=n;let u=r(i),[d,w]=B.decode(u),l=[],y=[];for(let h=0;h<n;h++)l.push(I.NTT.encode(G(s,w,h,c)));let g=o(d);for(let h=0;h<n;h++){let j=I.NTT.encode(G(s,w,n+h,c));for(let K=0;K<n;K++){let P=lt(g.get(K,h));F(j,nt(P,l[K]))}y.push(j)}g.clean();let O={publicKey:m.encode([y,d]),secretKey:E.encode(l)};return L(d,w,l,y,i,u),O},encrypt:(T,i,u)=>{let[d,w]=m.decode(T),l=o(w),y=b(d,(g,O)=>lt(l.get(g,O)),i,u);return l.clean(),y},prepare:T=>{let[i,u]=m.decode(T),d=o(u),w=[];for(let l=0;l<n;l++)for(let y=0;y<n;y++)w.push(lt(d.get(l,y)));return d.clean(),{encrypt:(l,y)=>b(i.map(g=>g.slice()),(g,O)=>w[g*n+O].slice(),l,y),clean:()=>L(i,w)}},decrypt:(T,i)=>{let[u,d]=A.decode(T),w=E.decode(i),l=new Uint16Array($);for(let g=0;g<n;g++)F(l,nt(w[g],I.NTT.encode(u[g])));he(d,I.NTT.decode(l));let y=k.encode(d);return L(l,w,u,d),y}}};function be(t){let e=t,n=we(e),{HASH256:s,HASH512:o,KDF:r}=e,{secretCoder:c,lengths:f}=n,p=V("secretKey",f.secretKey,f.publicKey,32,32),a=32,k=64,x=(m,E)=>{let A=m.subarray(0,384*e.K),B=c.encode(c.decode(dt(A))),b=N(B,A);if(L(B),!b)throw new Error(`ML-KEM.${E}: wrong publicKey modulus`)},_=Object.freeze({...f,seed:64,msg:a,msgRand:a,secretKey:p.bytesLen});return Object.freeze({info:Object.freeze({type:"ml-kem"}),lengths:_,keygen:m=>{let E=m===void 0,A=E?W(k):m,B,b;try{R(A,k,"seed");let T=n.keygen(A.subarray(0,32)),i=T.publicKey;B=T.secretKey,b=s(i);let u=p.encode([B,i,b,A.subarray(32)]);return{publicKey:i,secretKey:u}}finally{B!==void 0&&L(B),b!==void 0&&L(b),E&&L(A)}},getPublicKey:m=>{let[E,A,B,b]=p.decode(m);return Uint8Array.from(A)},encapsulate:(m,E)=>{let A=E===void 0,B=A?W(a):E,b;try{return R(m,f.publicKey,"publicKey"),R(B,a,"message"),x(m,"encapsulate"),b=o.create().update(B).update(s(m)).digest(),{cipherText:n.encrypt(m,B,b.subarray(32,64)),sharedSecret:b.subarray(0,32)}}finally{b!==void 0&&L(b.subarray(32)),A&&L(B)}},decapsulate:(m,E)=>{R(E,p.bytesLen,"secretKey"),R(m,f.cipherText,"cipherText");let A=p.bytesLen-96,B=A+32,b=s(E.subarray(A/2,B));if(!N(b,E.subarray(B,B+32)))throw new Error("invalid secretKey: hash check failed");let[T,i,u,d]=p.decode(E),w=n.decrypt(m,T),l=o.create().update(w).update(u).digest(),y=l.subarray(0,32),g=n.encrypt(i,w,l.subarray(32,64)),O=N(m,g),h=r.create({dkLen:32}).update(d).update(m).digest();return L(w,g,l.subarray(32),O?h:y),O?y:h},prepare:m=>{R(m,f.publicKey,"publicKey"),x(m,"prepare");let E=dt(m),A=s(E),B=n.prepare(E);return Object.freeze({publicKey:E,encapsulate:b=>{let T=b===void 0,i=T?W(a):b,u;try{return R(i,a,"message"),u=o.create().update(i).update(A).digest(),{cipherText:B.encrypt(i,u.subarray(32,64)),sharedSecret:u.subarray(0,32)}}finally{u!==void 0&&L(u.subarray(32)),T&&L(i)}},decapsulate:(b,T)=>{R(T,p.bytesLen,"secretKey"),R(b,f.cipherText,"cipherText");let[i,u,d,w]=p.decode(T);if(!N(u,E)||!N(d,A))throw new Error("ML-KEM.decapsulate: secretKey does not match prepared publicKey");let l=n.decrypt(b,i),y=o.create().update(l).update(A).digest(),g=y.subarray(0,32),O=B.encrypt(l,y.subarray(32,64)),h=N(b,O),j=r.create({dkLen:32}).update(w).update(b).digest();return L(l,O,y.subarray(32),h?j:g),h?g:j},clean:B.clean})}})}function me(t,e,n){return J.create({dkLen:t}).update(e).update(new Uint8Array([n])).digest()}var Ee={HASH256:Lt,HASH512:Ut,KDF:J,XOF:Nt,PRF:me},Te=t=>be({...Ee,...t});var Ft=Te(de[1024]);return vt(Oe);})();
+</script>
+  <script>
+"use strict";
+
+const generate = document.getElementById("generate");
+const restore = document.getElementById("restore");
+const makeBackup = document.getElementById("make-backup");
+const phrase = document.getElementById("phrase");
+const wordList = document.getElementById("words");
+const statusLine = document.getElementById("status");
+const backupInput = document.getElementById("backup-file");
+const keyInput = document.getElementById("key-file");
+const downloads = document.getElementById("backup-downloads");
+const links = [document.getElementById("backup-link"), document.getElementById("key-link")];
+const modes = document.querySelectorAll("[data-mode]");
+const dictionary = document.getElementById("dictionary").content.textContent.trim().split(/\s+/);
+const backupFormat = "alist-mlkem1024-aes256gcm-v1";
+const keyFormat = "alist-mlkem1024-recovery-key-v1";
+const encoder = new TextEncoder();
+let revision = 0;
+let generated = false;
+let activeEntropy;
+
+function clearSensitive() {
+  revision++;
+  activeEntropy?.fill(0);
+  activeEntropy = undefined;
+  wordList.replaceChildren();
+  phrase.hidden = true;
+  downloads.hidden = true;
+  backupInput.value = "";
+  keyInput.value = "";
+  for (const link of links) {
+    if (link.hasAttribute("href")) URL.revokeObjectURL(link.href);
+    link.removeAttribute("href");
+  }
+  restore.disabled = false;
+  makeBackup.disabled = false;
+  generate.disabled = generated;
+}
+
+async function revealEntropy(entropy, started, forBackup) {
+  const bytes = new Uint8Array(33);
+  try {
+    if (dictionary.length !== 2048) throw Error();
+    bytes.set(entropy);
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", entropy));
+    bytes[32] = digest[0];
+    digest.fill(0);
+    if (started !== revision) return false;
+
+    const entries = document.createDocumentFragment();
+    for (let offset = 0; offset < 264; offset += 11) {
+      let index = 0;
+      for (let bit = offset; bit < offset + 11; bit++) {
+        index = (index << 1) | ((bytes[bit >> 3] >> (7 - (bit & 7))) & 1);
+      }
+      const item = document.createElement("li");
+      item.textContent = dictionary[index];
+      entries.append(item);
+    }
+    wordList.replaceChildren(entries);
+    document.getElementById("backup-controls").hidden = !forBackup;
+    phrase.hidden = false;
+    statusLine.textContent = "Save all 24 words in order, then tap Saved to clear them.";
+    return true;
+  } finally {
+    bytes.fill(0);
+  }
+}
+
+async function generateWallet() {
+  if (generated || generate.disabled) return;
+  generate.disabled = true;
+  const started = revision;
+  const entropy = new Uint8Array(32);
+  try {
+    crypto.getRandomValues(entropy);
+    if (await revealEntropy(entropy, started, true)) {
+      generated = true;
+      generate.hidden = true;
+      activeEntropy = entropy;
+    }
+  } catch {
+    if (started === revision) {
+      statusLine.textContent = "Secure generation is unavailable here. Update Telegram and reopen wallet setup.";
+      generate.disabled = false;
+    }
+  } finally {
+    if (activeEntropy !== entropy) entropy.fill(0);
+  }
+}
+
+function encodeBase64(bytes) {
+  return btoa(String.fromCharCode(...bytes));
+}
+
+function readBase64(value, size) {
+  if (typeof value !== "string" || value.length !== 4 * Math.ceil(size / 3)) throw Error();
+  const bytes = Uint8Array.from(atob(value), char => char.charCodeAt(0));
+  if (bytes.length !== size || encodeBase64(bytes) !== value) {
+    bytes.fill(0);
+    throw Error();
+  }
+  return bytes;
+}
+
+async function deriveBackupKey(sharedSecret, salt) {
+  const material = await crypto.subtle.importKey("raw", sharedSecret, "HKDF", false, ["deriveKey"]);
+  const parameters = {name: "HKDF", hash: "SHA-256", salt, info: encoder.encode(backupFormat)};
+  return crypto.subtle.deriveKey(parameters, material, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+}
+
+function encryptionParams(iv) {
+  return {name: "AES-GCM", iv, additionalData: encoder.encode(backupFormat), tagLength: 128};
+}
+
+function setDownload(link, record) {
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(record)], {type: "application/json"}));
+}
+
+async function createBackup() {
+  if (!activeEntropy || makeBackup.disabled) return;
+  makeBackup.disabled = true;
+  const started = revision;
+  let seed, secretKey, sharedSecret;
+  try {
+    seed = crypto.getRandomValues(new Uint8Array(64));
+    const pair = AlistKem.ml_kem1024.keygen(seed);
+    secretKey = pair.secretKey;
+    const capsule = AlistKem.ml_kem1024.encapsulate(pair.publicKey);
+    sharedSecret = capsule.sharedSecret;
+    const salt = crypto.getRandomValues(new Uint8Array(32));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveBackupKey(sharedSecret, salt);
+    if (started !== revision) return;
+    const encrypted = await crypto.subtle.encrypt(encryptionParams(iv), key, activeEntropy);
+    if (started !== revision) return;
+    setDownload(links[0], {format: backupFormat, kem: encodeBase64(capsule.cipherText),
+                          salt: encodeBase64(salt), iv: encodeBase64(iv), data: encodeBase64(new Uint8Array(encrypted))});
+    setDownload(links[1], {format: keyFormat, seed: encodeBase64(seed)});
+    downloads.hidden = false;
+    statusLine.textContent = "Save both files in separate offline locations before hiding the phrase.";
+  } catch {
+    if (started === revision) {
+      statusLine.textContent = "Unable to create an encrypted backup. Your phrase is still visible. Save it offline.";
+      makeBackup.disabled = false;
+    }
+  } finally {
+    seed?.fill(0);
+    secretKey?.fill(0);
+    sharedSecret?.fill(0);
+  }
+}
+
+async function readRecord(file, limit, format, fields) {
+  if (!file || file.size > limit) throw Error();
+  const record = JSON.parse(await file.text());
+  if (!record || record.format !== format || Object.keys(record).length !== fields) throw Error();
+  return record;
+}
+
+async function restoreBackup() {
+  if (restore.disabled) return;
+  if (!backupInput.files.length || !keyInput.files.length) {
+    statusLine.textContent = "Select the encrypted backup and its separate recovery key.";
+    return;
+  }
+  const backupFile = backupInput.files[0];
+  const keyFile = keyInput.files[0];
+  clearSensitive();
+  restore.disabled = true;
+  const started = revision;
+  let seed, secretKey, sharedSecret, entropy;
+  try {
+    const backup = await readRecord(backupFile, 4096, backupFormat, 5);
+    const recovery = await readRecord(keyFile, 512, keyFormat, 2);
+    if (started !== revision) return;
+    const ciphertext = readBase64(backup.kem, 1568);
+    const salt = readBase64(backup.salt, 32);
+    const iv = readBase64(backup.iv, 12);
+    const encrypted = readBase64(backup.data, 48);
+    seed = readBase64(recovery.seed, 64);
+    secretKey = AlistKem.ml_kem1024.keygen(seed).secretKey;
+    sharedSecret = AlistKem.ml_kem1024.decapsulate(ciphertext, secretKey);
+    const key = await deriveBackupKey(sharedSecret, salt);
+    if (started !== revision) return;
+    entropy = new Uint8Array(await crypto.subtle.decrypt(encryptionParams(iv), key, encrypted));
+    if (entropy.length !== 32) throw Error();
+    await revealEntropy(entropy, started, false);
+  } catch {
+    if (started === revision) statusLine.textContent = "Backup could not be authenticated. Check that both files belong together and are intact.";
+  } finally {
+    seed?.fill(0);
+    secretKey?.fill(0);
+    sharedSecret?.fill(0);
+    entropy?.fill(0);
+    if (started === revision) restore.disabled = false;
+  }
+}
+
+for (const button of modes) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    clearSensitive();
+    statusLine.textContent = "";
+    for (const choice of modes) {
+      choice.setAttribute("aria-pressed", String(choice === button));
+      document.getElementById(`${choice.dataset.mode}-panel`).hidden = choice !== button;
+    }
+  });
+}
+generate.addEventListener("click", generateWallet);
+makeBackup.addEventListener("click", createBackup);
+restore.addEventListener("click", restoreBackup);
+document.getElementById("clear").addEventListener("click", () => {
+  clearSensitive();
+  statusLine.textContent = "Saved. Your recovery phrase has been cleared from this screen.";
+});
+window.addEventListener("pagehide", clearSensitive);
+  </script>
+</body>
+</html>
